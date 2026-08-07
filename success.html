@@ -1,0 +1,31 @@
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+<script>
+  const cashfree = Cashfree({ mode: "sandbox" }); // production time pe "production" karna
+
+  async function startPayment() {
+    const payload = {
+      amount: 1399,
+      customerName: "Customer",
+      customerEmail: "test@example.com",
+      customerPhone: "9999999999",
+    };
+    try {
+      const resp = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!data.paymentSessionId) {
+        alert('Kuch gadbad ho gayi, dobara try karein.');
+        return;
+      }
+      cashfree.checkout({
+        paymentSessionId: data.paymentSessionId,
+        redirectTarget: "_self",
+      });
+    } catch (err) {
+      alert('Network error, dobara try karein.');
+    }
+  }
+</script>
